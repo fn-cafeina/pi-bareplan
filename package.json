@@ -2,6 +2,9 @@
   "name": "pi-bareplan",
   "version": "0.1.16",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "license": "MIT",
   "scripts": {
     "test": "node selfcheck.ts",
