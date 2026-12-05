@@ -260,6 +260,26 @@ assert.deepStrictEqual(
   "OFF: edit/write excluded by defaultTools stay excluded",
 );
 assert.equal(status, "plan: OFF");
+
+// a modifier-only defaultTools still leaves the write tools allowed: pi resolves them
+// against the built-in defaults, so -bash must not take edit/write away on /plan off
+for (const [defaultTools, expected] of [
+  [["-bash"], ["read", "bash", "search", "edit", "write"]],
+  [["+edit"], ["read", "bash", "search", "edit", "write"]],
+  [["-write"], ["read", "bash", "search", "edit"]],
+] as const) {
+  settings = { defaultTools: [...defaultTools] };
+  await handlers.command.handler([], ctx); // ON
+  branch.length = 0;
+  branch.push({ type: "custom", customType: "bareplan-on" });
+  await handlers.session_start({ reason: "resume" }, ctx); // ON again
+  await handlers.command.handler([], ctx); // OFF
+  assert.deepStrictEqual(
+    active,
+    [...expected],
+    `OFF: defaultTools ${JSON.stringify(defaultTools)} restores the right tools`,
+  );
+}
 settings = {};
 
 console.log("ok — all assertions passed");
