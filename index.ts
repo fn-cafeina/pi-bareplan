@@ -38,12 +38,15 @@ export default function (pi: ExtensionAPI) {
   };
 
   // A write tool the user's defaultTools setting leaves out stays out on /plan off.
-  // Mirrors pi's resolution: plain names replace the built-in defaults, then +name/-name apply in order.
+  // Mirrors pi's resolution (dist/core/settings-manager.js: resolveDefaultTools): plain names replace
+  // the built-in defaults, an empty or malformed list means no tools, then +name/-name apply in order.
   const configAllows = (tool: string) => {
-    const entries = pi.getSettings().defaultTools;
-    if (!entries) return true;
+    const raw = pi.getSettings().defaultTools;
+    if (raw === undefined) return true;
+    const entries = (Array.isArray(raw) ? raw : []).filter((e) => typeof e === "string");
     const plain = entries.filter((e) => !e.startsWith("+") && !e.startsWith("-"));
-    let names = plain.length > 0 ? plain : ["read", "bash", "edit", "write"];
+    let names =
+      plain.length > 0 || entries.length === 0 ? plain : ["read", "bash", "edit", "write"];
     for (const e of entries) {
       if (e === `+${tool}`) names = [...names, tool];
       else if (e === `-${tool}`) names = names.filter((n) => n !== tool);

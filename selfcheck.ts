@@ -262,13 +262,16 @@ assert.deepStrictEqual(
 assert.equal(status, "plan: OFF");
 
 // a modifier-only defaultTools still leaves the write tools allowed: pi resolves them
-// against the built-in defaults, so -bash must not take edit/write away on /plan off
+// against the built-in defaults, so -bash must not take edit/write away on /plan off.
+// An empty list means no tools in pi, and a malformed one is dropped, never a crash.
 for (const [defaultTools, expected] of [
   [["-bash"], ["read", "bash", "search", "edit", "write"]],
   [["+edit"], ["read", "bash", "search", "edit", "write"]],
   [["-write"], ["read", "bash", "search", "edit"]],
-] as const) {
-  settings = { defaultTools: [...defaultTools] };
+  [[], ["read", "bash", "search"]],
+  ["read,bash", ["read", "bash", "search"]],
+] as [unknown, string[]][]) {
+  settings = { defaultTools };
   await handlers.command.handler([], ctx); // ON
   branch.length = 0;
   branch.push({ type: "custom", customType: "bareplan-on" });
