@@ -56,7 +56,9 @@ export default function (pi: ExtensionAPI) {
 
   const disable = (ctx: ExtensionContext) => {
     enabled = false;
-    // Add back what plan mode removed; adds and removes by others survive.
+    // Add back the write tools the settings still allow, not only the ones this instance removed:
+    // a resumed session snapshotted without them, and one another extension removed while plan
+    // mode was on, come back too.
     // shortcut: `--tools` modifiers are invisible here and configAllows copies pi's defaultTools
     // resolution instead of calling it; upgrade when ctx exposes either, and follow
     // dist/core/settings-manager.js: resolveDefaultTools if it changes.
