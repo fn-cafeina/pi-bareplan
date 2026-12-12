@@ -57,7 +57,9 @@ export default function (pi: ExtensionAPI) {
   const disable = (ctx: ExtensionContext) => {
     enabled = false;
     // Add back what plan mode removed; adds and removes by others survive.
-    // shortcut: `--tools -write` modifiers are invisible here, upgrade when ctx exposes them.
+    // shortcut: `--tools` modifiers are invisible here and configAllows copies pi's defaultTools
+    // resolution instead of calling it; upgrade when ctx exposes either, and follow
+    // dist/core/settings-manager.js: resolveDefaultTools if it changes.
     pi.setActiveTools([
       ...new Set([...pi.getActiveTools(), ...[...WRITE_TOOLS].filter((t) => configAllows(t))]),
     ]);
