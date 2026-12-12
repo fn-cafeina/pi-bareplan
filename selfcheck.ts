@@ -105,7 +105,7 @@ assert.deepStrictEqual(
 );
 
 // toggle OFF: tools restored, status shows OFF, state persisted
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 assert.deepStrictEqual(active, ["read", "bash", "search", "edit", "write"], "OFF: restored");
 assert.equal(status, "plan: OFF");
 assert.equal(branch.at(-1)?.customType, "bareplan-off", "OFF: state entry persisted");
@@ -136,7 +136,7 @@ assert.deepStrictEqual(
 assert.equal(await handlers.tool_call({ toolName: "edit" }), undefined, "OFF: writes allowed");
 
 // second ON filters the current tool set again
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 assert.deepStrictEqual(active, ["read", "bash", "search"], "second ON: filters again");
 assert.equal(branch.at(-1)?.customType, "bareplan-on", "ON: state entry persisted");
 const again = await handlers.before_agent_start({ messageType: "user" });
@@ -155,7 +155,7 @@ assert.deepStrictEqual(
 );
 
 // a new session (empty transcript) turns plan mode back on after an OFF
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 assert.deepStrictEqual(active, ["read", "bash", "search", "edit", "write"], "OFF again: restored");
 branch.length = 0;
 await handlers.session_start({ reason: "new" }, ctx);
@@ -164,7 +164,7 @@ assert.equal(status, "plan: ON");
 
 // a tool another extension adds during plan mode survives turning it off
 pi.setActiveTools([...active, "mcp_tool"]);
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 assert.deepStrictEqual(
   active,
   ["read", "bash", "search", "mcp_tool", "edit", "write"],
@@ -178,7 +178,7 @@ branch.push({ type: "custom", customType: "bareplan-on" });
 active = ["read", "bash", "search"];
 await handlers.session_start({ reason: "resume" }, ctx);
 assert.deepStrictEqual(active, ["read", "bash", "search"], "resume ON: still filtered while ON");
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 assert.deepStrictEqual(
   active,
   ["read", "bash", "search", "edit", "write"],
@@ -205,7 +205,7 @@ assert.equal(
 );
 
 // switch to a session whose last state is OFF disables actively, even when ON in memory
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 assert.deepStrictEqual(active, ["read", "bash", "search"], "ON in memory before switch");
 branch.length = 0;
 branch.push({ type: "custom", customType: "bareplan-off" });
@@ -218,7 +218,7 @@ assert.deepStrictEqual(
 assert.equal(status, "plan: OFF");
 
 // branch navigation: transcript restore re-adds the write tools while ON
-await handlers.command.handler([], ctx);
+await handlers.command.handler("", ctx);
 pi.setActiveTools(["read", "bash", "search", "edit", "write"]);
 await handlers.session_tree({}, ctx);
 assert.deepStrictEqual(
@@ -250,11 +250,11 @@ assert.equal(status, "plan: ON");
 
 // a write tool left out of the defaultTools setting is not resurrected on /plan off
 settings = { defaultTools: ["read", "bash"] };
-await handlers.command.handler([], ctx); // OFF
+await handlers.command.handler("", ctx); // OFF
 branch.length = 0;
 branch.push({ type: "custom", customType: "bareplan-on" });
 await handlers.session_start({ reason: "resume" }, ctx); // ON
-await handlers.command.handler([], ctx); // OFF again
+await handlers.command.handler("", ctx); // OFF again
 assert.deepStrictEqual(
   active,
   ["read", "bash", "search"],
@@ -273,11 +273,11 @@ for (const [defaultTools, expected] of [
   ["read,bash", ["read", "bash", "search"]],
 ] as [unknown, string[]][]) {
   settings = { defaultTools };
-  await handlers.command.handler([], ctx); // ON
+  await handlers.command.handler("", ctx); // ON
   branch.length = 0;
   branch.push({ type: "custom", customType: "bareplan-on" });
   await handlers.session_start({ reason: "resume" }, ctx); // ON again
-  await handlers.command.handler([], ctx); // OFF
+  await handlers.command.handler("", ctx); // OFF
   assert.deepStrictEqual(
     active,
     [...expected],
