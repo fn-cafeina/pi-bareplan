@@ -56,7 +56,8 @@ assert.equal(
 // ON: write calls blocked, read/bash untouched, history kept
 const blocked = await handlers.tool_call({ toolName: "write" });
 assert.equal(blocked.block, true, "ON: write blocked");
-assert.match(blocked.reason, /read-only/);
+assert.match(blocked.reason, /edit and write/, "ON: block reason names the tool it hides");
+assert.equal(blocked.terminate, true, "ON: blocked write ends the batch");
 assert.equal((await handlers.tool_call({ toolName: "edit" })).block, true, "ON: edit blocked");
 assert.equal(await handlers.tool_call({ toolName: "bash" }), undefined, "ON: bash allowed");
 assert.equal(await handlers.tool_call({ toolName: "read" }), undefined, "ON: read allowed");

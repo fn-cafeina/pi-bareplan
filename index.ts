@@ -131,7 +131,8 @@ export default function (pi: ExtensionAPI) {
     if (enabled && WRITE_TOOLS.has(event.toolName)) {
       return {
         block: true,
-        reason: "Plan mode is read-only. Present the plan and wait for approval.",
+        reason: "Plan mode hides edit and write. Present the plan and wait for approval.",
+        terminate: true,
       };
     }
   });
